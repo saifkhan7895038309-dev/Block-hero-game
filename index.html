@@ -6,14 +6,26 @@
 body{margin:0;background:#222;font-family:sans-serif;user-select:none}
 canvas{display:block;width:100%;height:auto}
 #c,#d{display:flex;gap:2vw;padding:1vw 2vw}
+#lf{display:flex;gap:2vw;flex:2}
+#rt{display:flex;gap:2vw;flex:2.5}
 button{flex:1;height:14vh;font-size:22px;font-weight:bold;border:0;border-radius:14px;background:#f90;color:#fff;touch-action:none}
 #J{flex:1.5;background:#e22}
 #A{background:#a3f;font-size:15px}
 #d button{height:9vh;font-size:14px;background:#2a9}
 #W{background:#a62}
+@media (orientation:landscape){
+ body{overflow:hidden;height:100vh;height:100dvh}
+ canvas{height:100vh;height:100dvh;width:auto;margin:0 auto}
+ #c{position:fixed;left:0;right:0;bottom:3vh;padding:0 2vw;pointer-events:none;justify-content:space-between}
+ #lf,#rt{flex:none;pointer-events:none}
+ #c button{pointer-events:auto;flex:none;width:15vw;height:24vh;opacity:.7}
+ #c #J{width:18vw}
+ #d{position:fixed;top:1vh;right:2vw;padding:0}
+ #d button{flex:none;width:15vw;height:12vh;opacity:.7}
+}
 </style></head><body>
 <canvas id="g" width="640" height="360"></canvas>
-<div id="c"><button id="L">◀</button><button id="R">▶</button><button id="A">⚔️<br>ATK</button><button id="J">JUMP</button></div>
+<div id="c"><div id="lf"><button id="L">◀</button><button id="R">▶</button></div><div id="rt"><button id="A">⚔️<br>ATK</button><button id="J">JUMP</button></div></div>
 <div id="d"><button id="B">BUY ❤❤<br>300</button><button id="W">⚔️🗡️🔫<br>5000</button></div>
 <script>
 const cv=document.getElementById('g'),t=cv.getContext('2d');
