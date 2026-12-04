@@ -13,11 +13,33 @@ button{flex:1;height:16vh;font-size:24px;font-weight:bold;border:0;border-radius
 <div id="c"><button id="L">◀</button><button id="R">▶</button><button id="J">JUMP</button></div>
 <script>
 const cv=document.getElementById('g'),t=cv.getContext('2d');
-const LV=[
-{w:1600,g:1540,p:[[0,320,500,40],[580,320,420,40],[1080,320,520,40],[300,240,100,16],[700,240,100,16]],e:[[100,450],[620,950]]},
-{w:2000,g:1950,p:[[0,320,300,40],[380,320,200,40],[660,320,200,40],[940,320,300,40],[1320,320,200,40],[1600,320,400,40],[480,240,100,16],[1000,230,100,16],[1400,240,100,16]],e:[[390,570],[950,1230],[1330,1510],[1610,1900]]},
-{w:2400,g:2350,p:[[0,320,250,40],[330,320,150,40],[560,320,150,40],[800,260,120,16],[1000,200,120,16],[1200,260,120,16],[1400,320,200,40],[1680,320,150,40],[1900,320,500,40]],e:[[340,470],[1410,1590],[1910,2200],[2100,2380]]}
-];
+const N=50,SKY=['#7ad','#fa7','#8b9','#a8d','#468'];
+function rng(a){return()=>{let q=a+=0x6D2B79F5;q=Math.imul(q^q>>>15,q|1);q^=q+Math.imul(q^q>>>7,q|61);return((q^q>>>14)>>>0)/4294967296}}
+function gen(i){
+ const R=rng(i*7919+13),p=[],e=[],c=[];
+ const n=Math.min(8+Math.floor(i*.4),26);
+ let x=0,y=320;
+ for(let k=0;k<n;k++){
+  const a=k==0,z=k==n-1;
+  const w=(a||z)?300:130+Math.floor(R()*150);
+  let ny=320;
+  if(!a){
+   const gm=Math.min(60+i*1.2,105),g=Math.floor(50+R()*(gm-35));
+   ny=Math.max(260,Math.min(320,y+(R()<.4?(R()<.5?-30:30):0)));
+   if(g>85&&R()<.3){const sy=Math.min(y,ny)-60;p.push([x+g/2-35,sy,70,16]);c.push([x+g/2,sy-40])}
+   x+=g;
+  }
+  p.push([x,ny,w,360-ny]);
+  c.push([x+w*.3,ny-40],[x+w*.7,ny-40]);
+  if(!a&&!z&&w>=150){
+   let m=R()<Math.min(.5+i*.008,.9)?1:0;
+   if(m&&w>=250&&i>10&&R()<.5)m=2;
+   for(let q=0;q<m;q++){const s=w/m;e.push([x+q*s+10,x+(q+1)*s-10,ny-28])}
+  }
+  x+=w;y=ny;
+ }
+ return{w:x+60,g:x-60,gy:y,p,e,c};
+}
 const K={l:0,r:0,j:0};
 for(const [id,k] of [['L','l'],['R','r'],['J','j']]){
  const b=document.getElementById(id);
@@ -27,11 +49,14 @@ for(const [id,k] of [['L','l'],['R','r'],['J','j']]){
 onkeydown=e=>{if(e.key=='ArrowLeft')K.l=1;if(e.key=='ArrowRight')K.r=1;if(e.key==' '||e.key=='ArrowUp')K.j=1};
 onkeyup=e=>{if(e.key=='ArrowLeft')K.l=0;if(e.key=='ArrowRight')K.r=0;if(e.key==' '||e.key=='ArrowUp')K.j=0};
 let li=0,P,E,C,L,won=0,F=1,f=0,S=0,score=0;
+try{li=+localStorage.getItem('bh')||0}catch(e){}
+const H=parseInt(location.hash.slice(1));if(H)li=H-1;
+li=Math.max(0,Math.min(N-1,li));
 function load(){
- L=LV[li];
+ L=gen(li);
  P={x:50,y:200,w:24,h:28,vy:0};
- E=L.e.map(([a,b])=>({x:a,y:292,a,b,d:1,alive:1}));
- C=L.p.flatMap(([a,b,w])=>[.25,.5,.75].map(r=>({x:a+w*r,y:b-40,got:0})));
+ E=L.e.map(([a,b,y])=>({x:a,y,a,b,d:1,alive:1,s:Math.min(1.2+li*.03,2.6)}));
+ C=L.c.map(([x,y])=>({x,y,got:0}));
  score=S;
 }
 function step(){
@@ -53,7 +78,7 @@ function step(){
  }
  for(const e of E){
   if(!e.alive)continue;
-  e.x+=e.d*1.2;
+  e.x+=e.d*e.s;
   if(e.x<e.a||e.x>e.b-28)e.d*=-1;
   if(P.x<e.x+28&&P.x+P.w>e.x&&P.y<e.y+28&&P.y+P.h>e.y){
    if(P.vy>0&&pb<=e.y+10){e.alive=0;P.vy=-8}
@@ -61,7 +86,7 @@ function step(){
   }
  }
  if(P.x>L.g){
-  if(li<LV.length-1){S=score;li++;load()}else won=1;
+  if(li<N-1){S=score;li++;try{localStorage.setItem('bh',li)}catch(e){}load()}else won=1;
  }
 }
 function mon(e){
@@ -85,7 +110,7 @@ function hero(){
 }
 function draw(){
  const c=Math.max(0,Math.min(P.x-200,L.w-640));
- t.fillStyle='#7ad';t.fillRect(0,0,640,360);
+ t.fillStyle=SKY[Math.floor(li/10)%5];t.fillRect(0,0,640,360);
  t.save();t.translate(-c,0);
  for(const [a,b,w,h] of L.p){
   t.fillStyle='#963';t.fillRect(a,b,w,h);
@@ -98,11 +123,11 @@ function draw(){
   t.strokeStyle='#c90';t.lineWidth=2;t.stroke();
  }
  for(const e of E)if(e.alive)mon(e);
- t.fillStyle='#fd0';t.fillRect(L.g,220,6,100);t.fillRect(L.g+6,220,34,22);
+ t.fillStyle='#fd0';t.fillRect(L.g,L.gy-100,6,100);t.fillRect(L.g+6,L.gy-100,34,22);
  hero();
  t.restore();
  t.fillStyle='#fff';t.font='bold 20px sans-serif';
- t.fillText('Level '+(li+1)+'/'+LV.length+'   Coins: '+score,10,26);
+ t.fillText('Level '+(li+1)+'/'+N+'   Coins: '+score,10,26);
  if(won){t.font='bold 44px sans-serif';t.fillText('YOU WIN! 🎉',170,190)}
 }
 function loop(){f++;step();draw();requestAnimationFrame(loop)}
